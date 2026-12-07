@@ -8,14 +8,14 @@ Every entry records what I was given, what I found, what I changed, and how I ve
 
 | # | Date | Track | Goal | Skills | Report |
 |---|------|-------|------|--------|--------|
-| 1 | 2026-12-08 | CCNA Lab 1 | Basic connectivity | cabling, IP addressing, ping | coming |
+| 1 | 2026-11-27 | CCNA Lab 1 | Basic connectivity | cabling, IP addressing, ping, routing | [Lab 01](labs/lab-01-basic-connectivity.md) |
 
 ## How to read this
 
-- `01-networking/` — Cisco Packet Tracer labs, numbered
-- `02-windows-ad/` — Windows Server and Active Directory
-- `03-web/` — security practice boxes
-- `04-linux/` — Linux fundamentals
+- `labs/` — Cisco Packet Tracer labs, numbered
+- `windows-ad/` — Windows Server and Active Directory
+- `web/` — security practice boxes
+- `linux/` — Linux fundamentals
 
 ## Contact
 
