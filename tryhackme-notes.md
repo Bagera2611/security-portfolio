@@ -70,18 +70,17 @@ Why it matters for a SOC analyst:
 
 Next: Intro to Logs, then SOC Fundamentals.
 
-```
 ## Intro to Logs (8 Dec 2026)
 
 Completed: 7 tasks, 96 points.
 
-### What a log actually is
+# What a log actually is
 A log is a record of events: who did what, when, and where. On its own a
 single line means little, but a sequence of lines tells the story of an
 incident. This is why the first move in any investigation is to find the
 right log file, not to guess.
 
-### Time has to be trusted first
+# Time has to be trusted first
 If the machines are not synchronised (NTP), the timestamps lie and the
 timeline you build is wrong. You will not notice while reading, so time
 synchronisation is a prerequisite for analysis, not a detail.
@@ -92,13 +91,13 @@ one central place. Rules are written as config files in /etc/rsyslog.d/,
 one per service, each pointing at its own log file. A SIEM then reads from
 that central point.
 
-### Retention: logrotate
+# Retention: logrotate
 Logs grow forever unless something rotates them. logrotate keeps a set
 number of compressed copies and deletes the oldest. Two settings matter:
 how often it rotates (hourly, daily...) and how many versions are kept.
 Fewer copies means less disk, but also less evidence when you need it later.
 
-### What I found in the exercise
+# What I found in the exercise
 - The sshd log showed one username failing to log in over and over. That
   pattern is brute forcing, and the username itself is the clue.
 - The cron log showed root running a shell command that connects out to an
@@ -106,24 +105,23 @@ Fewer copies means less disk, but also less evidence when you need it later.
   connection to the attacker, so nothing looks like an inbound attack. The
   log is what exposed it.
 
-### Parsing terms
+# Parsing terms
 Normalisation: standardising parsed fields into one readable, queryable
 format. Enrichment: adding context to those fields (who owns the IP, which
 asset it is) so you can analyse activity around one address. Raw text with
 no date field cannot be filtered at all, which is why parsing comes first.
-```
-```
-## SOC Fundamentals (8 Dec 2026)
+
+# SOC Fundamentals (8 Dec 2026)
 
 Completed: 7 tasks, 128 points.
 
-### What a SOC is
+# What a SOC is
 A Security Operations Center is not a tool, it is a team with three
 pillars: People, Process, Technology. Take away any one of them and the
 detections pile up unread. Its capabilities are detection, monitoring and
 response.
 
-### People (who does what)
+# People (who does what)
 - SOC Analyst Level 1: first responder. Takes every alert, does the basic
   triage, decides if it is harmful, and reports it.
 - SOC Analyst Level 2: goes deeper, correlates data from several sources.
@@ -133,17 +131,17 @@ response.
 - Detection Engineer: writes the rules the solutions alert on.
 - SOC Manager: owns the processes and reports posture to the CISO.
 
-### Process: the 5 Ws
+# Process: the 5 Ws
 Triage answers five questions about every alert: What happened, When,
 Where, Who, and Why. The answers become a ticket with evidence, and that
 ticket is what gets escalated. A ticket without evidence is a guess.
 
-### Technology
+# Technology
 SIEM collects logs, correlates them and raises alerts. Firewalls, EDR/AV
 and similar tools enforce and detect. A SIEM does not block anything by
 itself, it tells a human to look.
 
-### What the lab taught me
+# What the lab taught me
 - A port scan alert from 10.0.0.8 looked like an attack. It was the
   vulnerability assessment team scanning their own network: Intended, not
   malicious. Escalating it as an intrusion would have been the wrong call.
