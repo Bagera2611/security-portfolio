@@ -69,3 +69,46 @@ Why it matters for a SOC analyst:
 - A 401 and a 403 look similar but mean different things: not logged in, versus logged in but not allowed. That difference changes how an incident is written up.
 
 Next: Intro to Logs, then SOC Fundamentals.
+
+```
+## Intro to Logs (8 Dec 2026)
+
+Completed: 7 tasks, 96 points.
+
+### What a log actually is
+A log is a record of events: who did what, when, and where. On its own a
+single line means little, but a sequence of lines tells the story of an
+incident. This is why the first move in any investigation is to find the
+right log file, not to guess.
+
+### Time has to be trusted first
+If the machines are not synchronised (NTP), the timestamps lie and the
+timeline you build is wrong. You will not notice while reading, so time
+synchronisation is a prerequisite for analysis, not a detail.
+
+### Collection: rsyslog
+Instead of logging into every server one by one, rsyslog forwards logs to
+one central place. Rules are written as config files in /etc/rsyslog.d/,
+one per service, each pointing at its own log file. A SIEM then reads from
+that central point.
+
+### Retention: logrotate
+Logs grow forever unless something rotates them. logrotate keeps a set
+number of compressed copies and deletes the oldest. Two settings matter:
+how often it rotates (hourly, daily...) and how many versions are kept.
+Fewer copies means less disk, but also less evidence when you need it later.
+
+### What I found in the exercise
+- The sshd log showed one username failing to log in over and over. That
+  pattern is brute forcing, and the username itself is the clue.
+- The cron log showed root running a shell command that connects out to an
+  external address. That is a reverse shell: the server itself opens the
+  connection to the attacker, so nothing looks like an inbound attack. The
+  log is what exposed it.
+
+### Parsing terms
+Normalisation: standardising parsed fields into one readable, queryable
+format. Enrichment: adding context to those fields (who owns the IP, which
+asset it is) so you can analyse activity around one address. Raw text with
+no date field cannot be filtered at all, which is why parsing comes first.
+```
