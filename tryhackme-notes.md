@@ -52,3 +52,20 @@ In real work: this is the room that helps me answer "why security, and which rol
 Next I keep going with my Cisco labs, one lab at a time, and I write each one up in this repo.
 
 After that I continue the CCNA track: IPv6, then network security topics, then a full company-style lab from start to finish.
+
+## HTTP in Detail (completed 8 Dec 2026)
+
+What the room covered:
+- HTTP is how a browser talks to a web server: a request goes out, a response comes back.
+- A request has a first line (method, path, version), then headers, and sometimes a body.
+- Methods: GET reads, POST creates, PUT updates, DELETE removes.
+- Status codes: 200 OK, 201 Created, 301 Moved Permanently, 302 Found, 400 Bad Request, 401 Not Authorised, 403 Forbidden, 404 Not Found, 405 Method Not Allowed, 500 Internal Server Error, 503 Service Unavailable.
+- Headers that matter: Host, User-Agent, Content-Type, Content-Length, Accept-Encoding, Cookie, Set-Cookie, Cache-Control.
+- Cookies: the server sends Set-Cookie, and the browser sends Cookie back on the next request. That is how a site remembers you are logged in.
+- I practised building requests in the room's request emulator: method, path and query parameters.
+
+Why it matters for a SOC analyst:
+- Most evidence in an investigation is requests and responses: what the client asked for and what the server gave back.
+- A 401 and a 403 look similar but mean different things: not logged in, versus logged in but not allowed. That difference changes how an incident is written up.
+
+Next: Intro to Logs, then SOC Fundamentals.
