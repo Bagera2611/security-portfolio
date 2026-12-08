@@ -112,3 +112,42 @@ format. Enrichment: adding context to those fields (who owns the IP, which
 asset it is) so you can analyse activity around one address. Raw text with
 no date field cannot be filtered at all, which is why parsing comes first.
 ```
+```
+## SOC Fundamentals (8 Dec 2026)
+
+Completed: 7 tasks, 128 points.
+
+### What a SOC is
+A Security Operations Center is not a tool, it is a team with three
+pillars: People, Process, Technology. Take away any one of them and the
+detections pile up unread. Its capabilities are detection, monitoring and
+response.
+
+### People (who does what)
+- SOC Analyst Level 1: first responder. Takes every alert, does the basic
+  triage, decides if it is harmful, and reports it.
+- SOC Analyst Level 2: goes deeper, correlates data from several sources.
+- SOC Analyst Level 3: hunts proactively and handles incident response:
+  containment, eradication, recovery.
+- Security Engineer: deploys and configures the security solutions.
+- Detection Engineer: writes the rules the solutions alert on.
+- SOC Manager: owns the processes and reports posture to the CISO.
+
+### Process: the 5 Ws
+Triage answers five questions about every alert: What happened, When,
+Where, Who, and Why. The answers become a ticket with evidence, and that
+ticket is what gets escalated. A ticket without evidence is a guess.
+
+### Technology
+SIEM collects logs, correlates them and raises alerts. Firewalls, EDR/AV
+and similar tools enforce and detect. A SIEM does not block anything by
+itself, it tells a human to look.
+
+### What the lab taught me
+- A port scan alert from 10.0.0.8 looked like an attack. It was the
+  vulnerability assessment team scanning their own network: Intended, not
+  malicious. Escalating it as an intrusion would have been the wrong call.
+- Context is the whole job. The same activity is an incident or a routine
+  test depending on who ran it, from where, and why.
+- An alert is closed with evidence, not with an opinion.
+```
