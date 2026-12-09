@@ -30,4 +30,3 @@ These were deliberate troubleshooting exercises, injected to practise diagnosis.
 - A PC reaches its own subnet without a gateway, but needs the gateway to leave it.
 - Check interface state before blaming addressing.
 
-بعد ما تلصقه دوس الزرار الأخضر Commit changes.
