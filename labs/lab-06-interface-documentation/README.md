@@ -1,43 +1,43 @@
-# لاب 6 - توثيق واجهات راوتر المقر الرئيسي
+# Lab 6 - Documenting the head-office router interfaces
 
-- **التاريخ:** 2026-12-10
-- **التراك:** CCNA - تجهيز الواجهات
-- **المستوى:** مبتدئ
-- **الوقت المتوقع:** 20 دقيقة
-- **المصدر:** بنك 100 لاب CCNA، القسم أ، لاب 6
+- **Date:** 2026-12-10
+- **Track:** CCNA - interface setup
+- **Level:** Beginner
+- **Estimated time:** 20 minutes
+- **Source:** CCNA 100-lab bank, Section A, Lab 6
 
-> **إزاي تقرا الملف ده:** الأقسام اللي فيها الخطوات والتحقق مكتوبة من بنك اللابات نفسه، يعني ده الحل المرجعي ومش سجل للي انت عملته. القسم اللي اسمه «اللي أنا عملته فعلاً» فاضي ومستني كلامك انت، وكل مكان فيه TODO لازم يتملا قبل ما الملف يبقى تقريرك.
+> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
 
-## السيناريو في سطر
-شركة لوجستيات عندها راوتر في المقر الرئيسي، الواجهات مش موثقة، وواحد من المهندسين فصل كابل غلط أثناء الصيانة، والمطلوب توثيق كل واجهة بوصف واضح، وقفل الواجهات غير المستخدمة، وخلي الواجهة الناحية الفرع متوقفة مؤقتًا لحد ما الفرع يجهز.
+## The scenario in one line
+A logistics company has a router at head office with undocumented interfaces, and one of the engineers unplugged the wrong cable during maintenance. The job is to document every interface with a clear description, shut the unused ones, and leave the branch-facing interface temporarily down until the branch is ready.
 
-## الطوبولوجيا
+## Topology
 ```
-Gi0/0 → ISP | Gi0/1 → LAN | Gi0/2 → Branch (متوقف مؤقتًا)
+Gi0/0 → ISP | Gi0/1 → LAN | Gi0/2 → Branch (temporarily down)
 ```
 
-## جدول العناوين
-| الجهاز | الواجهة | العنوان / الملاحظة |
+## Addressing table
+| Device | Interface | Address / note |
 |---|---|---|
 | R1-HQ | Gi0/0 | 203.0.113.2 /30 - ISP |
 | R1-HQ | Gi0/1 | 192.168.1.1 /24 - LAN |
-| R1-HQ | Gi0/2 | 10.0.0.1 /30 - الفرع، shutdown |
-| R1-HQ | Gi0/3 | غير مستخدمة، shutdown |
+| R1-HQ | Gi0/2 | 10.0.0.1 /30 - branch, shutdown |
+| R1-HQ | Gi0/3 | unused, shutdown |
 
-## مراجعة سريعة قبل ما تبدأ
-1. من لاب 1: غيّر كلمة سر الـ console لـ `Cons999!` وخلي `exec-timeout` دقيقتين.
-2. من لاب 5: شغّل LLDP على الراوتر والسويتش.
+## Quick review before you start
+1. From Lab 1: change the console password to `Cons999!` and set `exec-timeout` to two minutes.
+2. From Lab 5: enable LLDP on the router and the switch.
 
-## خطوات الحل من بنك اللابات
+## Solution steps from the lab bank
 
-> ده الحل المكتوب في بنك اللابات نفسه (القسم الثاني). مش سجل للي انت عملته، سجلك انت في القسم اللي بعده.
+> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
 
-1. حطيت وصف لكل واجهة يوضح الجهاز المقابل والغرض.
-2. ضبطت عناوين الواجهات زي الجدول، وخليت Gi0/0 و Gi0/1 شغالة.
-3. خليت Gi0/2 مظبوطة بالعنوان بس متوقفة بـ shutdown، و Gi0/3 متوقفة وموصوفة `NOT-IN-USE`.
-4. شفت ملخص الواجهات واتأكدت إن الحالة والبروتوكول صح لكل واحدة.
+1. Put a description on every interface naming the device on the other end and the purpose.
+2. Set the interface addresses as in the table, and left Gi0/0 and Gi0/1 up.
+3. Left Gi0/2 addressed but down with shutdown, and Gi0/3 down with the description `NOT-IN-USE`.
+4. Checked the interface summary and confirmed the status and protocol were right for each one.
 
-## الأوامر
+## Commands
 ```cisco
 enable
 configure terminal
@@ -65,30 +65,30 @@ show ip interface brief
 show interfaces description
 ```
 
-## التحقق المطلوب في اللاب
+## Verification required in the lab
 
-> دي نقط التحقق اللي اللاب بيطلبها. سجّل نتيجتك انت جنب كل واحدة.
+> These are the verification points the lab asks for. Record your own result next to each one.
 
-- `show ip interface brief` → Gi0/0 up/up، Gi0/1 up/up، Gi0/2 administratively down.
-- `show interfaces description` → الوصف ظاهر لكل واجهة.
-- `show run interface gi0/3` → فيه `description` و `shutdown`.
+- `show ip interface brief` → Gi0/0 up/up, Gi0/1 up/up, Gi0/2 administratively down.
+- `show interfaces description` → the description shows for every interface.
+- `show run interface gi0/3` → contains `description` and `shutdown`.
 
-> **TODO:** حط سكرين شوت لـ `show ip interface brief` و `show interfaces description`.
+> **TODO:** Add a screenshot of `show ip interface brief` and `show interfaces description`.
 
-## اللي أنا عملته فعلاً
+## What I actually did
 
-> **TODO (املا الأربع نقط دول بنفسك، من غير ما تنقل من الحل اللي فوق):**
+> **TODO (fill in these four points yourself, without copying from the solution above):**
 >
-> 1. **الإعداد اللي كتبته بإيدي:** [TODO: الأوامر اللي كتبتها انت، ولو مختلفة عن الحل]
-> 2. **الغلط اللي حصل:** [TODO: إيه اللي طلع غلط، ورسالة الخطأ لو ظهرت]
-> 3. **إزاي صلّحته:** [TODO: إيه الأمر أو التغيير اللي حلّها]
-> 4. **نتيجة التحقق اللي شفتها:** [TODO: انسخ سطر النتيجة اللي ظهرلك، أو حط صورة في screenshots/]
+> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
+> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
+> 3. **How I fixed it:** [TODO: the command or change that solved it]
+> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
 
 
-## ما المشكلة التي واجهتها
+## Problem I hit
 
-> **TODO (اكتب هنا بالعربي، 3 إلى 5 سطور):** إيه اللي حصل، وإيه السبب الحقيقي، وإيه اللي اتعلمته عشان متتكررش.
+> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
 
-## ملاحظة من اللاب (أخطاء شائعة)
-- الواجهة اللي ملهاش `no shutdown` بتفضل administratively down.
-- نسيان الوصف مش خطأ وظيفي، بس بيخلي الصيانة خطر، وده بالظبط اللي بيخلي مهندس يفصل كابل غلط.
+## Lab note (common mistakes)
+- An interface without `no shutdown` stays administratively down.
+- Forgetting the description is not a functional fault, but it makes maintenance risky, and that is exactly what makes an engineer unplug the wrong cable.

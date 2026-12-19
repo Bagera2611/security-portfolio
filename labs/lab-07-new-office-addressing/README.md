@@ -1,45 +1,45 @@
-# لاب 7 - تجهيز شبكة مكتب جديد بثلاث شبكات
+# Lab 7 - Setting up a new office network with three subnets
 
-- **التاريخ:** 2026-12-11 إلى 2026-12-12
-- **التراك:** CCNA - خطة العنونة
-- **المستوى:** مبتدئ
-- **الوقت المتوقع:** 25 دقيقة
-- **المصدر:** بنك 100 لاب CCNA، القسم أ، لاب 7
+- **Date:** 2026-12-11 to 2026-12-12
+- **Track:** CCNA - addressing plan
+- **Level:** Beginner
+- **Estimated time:** 25 minutes
+- **Source:** CCNA 100-lab bank, Section A, Lab 7
 
-> **إزاي تقرا الملف ده:** الأقسام اللي فيها الخطوات والتحقق مكتوبة من بنك اللابات نفسه، يعني ده الحل المرجعي ومش سجل للي انت عملته. القسم اللي اسمه «اللي أنا عملته فعلاً» فاضي ومستني كلامك انت، وكل مكان فيه TODO لازم يتملا قبل ما الملف يبقى تقريرك.
+> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
 
-## السيناريو في سطر
-مكتب هندسي جديد في مدينة نصر عنده راوتر واحد ولينك من مزود الخدمة /30، والمطلوب توزّع العناوين على شبكة الموظفين وشبكة السيرفرات وشبكة الطابعات، وتضبط الواجهات واللوب باك للإدارة.
+## The scenario in one line
+A new engineering office in Nasr City has one router and a /30 provider link. The job is to spread the addresses across the staff network, the server network and the printer network, and set up the interfaces and a management loopback.
 
-## الطوبولوجيا
+## Topology
 ```
-ISP  →  R1 Gi0/1        Loopback0 (للإدارة)
+ISP  →  R1 Gi0/1        Loopback0 (for management)
 R1 Gi0/0  →  LAN-SRV
 ```
 
-## جدول العناوين
-| الجهاز | الواجهة | العنوان / الملاحظة |
+## Addressing table
+| Device | Interface | Address / note |
 |---|---|---|
-| R1 | Gi0/0 | 192.168.10.1 /24 - الموظفين |
-| R1 | Gi0/1 | 203.0.113.6 /30 - ناحية الـ ISP، بوابة المزود 203.0.113.5 |
+| R1 | Gi0/0 | 192.168.10.1 /24 - staff |
+| R1 | Gi0/1 | 203.0.113.6 /30 - toward the ISP, provider gateway 203.0.113.5 |
 | R1 | Loopback0 | 10.255.255.1 /32 |
-| SRV1 | Fa0 | 192.168.50.10 /24، البوابة 192.168.50.1 |
+| SRV1 | Fa0 | 192.168.50.10 /24, gateway 192.168.50.1 |
 
-## مراجعة سريعة قبل ما تبدأ
-1. من لاب 6: حط وصف `TO-LAN-USERS` على Gi0/1 واضبط عنوانها 192.168.1.1/24.
-2. من لاب 2: إيه الأمر اللي بيوريك المنافذ المقفولة في سطر واحد؟ (الإجابة: `show interfaces status`)
+## Quick review before you start
+1. From Lab 6: put the description `TO-LAN-USERS` on Gi0/1 and set its address to 192.168.1.1/24.
+2. From Lab 2: which command shows the shut ports in one line? (Answer: `show interfaces status`)
 
-## خطوات الحل من بنك اللابات
+## Solution steps from the lab bank
 
-> ده الحل المكتوب في بنك اللابات نفسه (القسم الثاني). مش سجل للي انت عملته، سجلك انت في القسم اللي بعده.
+> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
 
-1. ضبطت عنوان Gi0/0 على 192.168.10.1/24 وعملته no shutdown.
-2. ضبطت Gi0/1 على 203.0.113.6/30 وعملته no shutdown.
-3. عملت Loopback0 بعنوان 10.255.255.1/32 تستخدمها للإدارة.
-4. ضبطت جهاز السيرفر على شبكة 192.168.50.0/24 ببوابة 192.168.50.1، ولاحظت إن الراوتر مش موصول بالشبكة دي في الطوبولوجيا.
-5. اتأكدت من جدول التوجيه إن الشبكات المتصلة ظاهرة.
+1. Set the Gi0/0 address to 192.168.10.1/24 and ran no shutdown on it.
+2. Set Gi0/1 to 203.0.113.6/30 and ran no shutdown on it.
+3. Created Loopback0 at 10.255.255.1/32 to use for management.
+4. Set the server to network 192.168.50.0/24 with gateway 192.168.50.1, and noticed the router is not connected to that network in the topology.
+5. Confirmed from the routing table that the connected networks appear.
 
-## الأوامر
+## Commands
 ```cisco
 enable
 configure terminal
@@ -62,30 +62,30 @@ show ip interface brief
 show ip route
 ```
 
-## التحقق المطلوب في اللاب
+## Verification required in the lab
 
-> دي نقط التحقق اللي اللاب بيطلبها. سجّل نتيجتك انت جنب كل واحدة.
+> These are the verification points the lab asks for. Record your own result next to each one.
 
-- `show ip interface brief` → Gi0/0 و Gi0/1 و Loopback0 كلهم up/up.
-- `show ip route` → فيه `C` للشبكات 192.168.10.0/24 و 203.0.113.4/30 و 10.255.255.1/32.
-- `ping 10.255.255.1` من الراوتر نفسه بينجح.
+- `show ip interface brief` → Gi0/0, Gi0/1 and Loopback0 are all up/up.
+- `show ip route` → a `C` entry for 192.168.10.0/24, 203.0.113.4/30 and 10.255.255.1/32.
+- `ping 10.255.255.1` from the router itself succeeds.
 
-> **TODO:** حط سكرين شوت لـ `show ip route`، واكتب سطر التقرير بتاع "إيه الناقص" بإيدك.
+> **TODO:** Add a screenshot of `show ip route`, and write the "what is missing" line of the report yourself.
 
-## اللي أنا عملته فعلاً
+## What I actually did
 
-> **TODO (املا الأربع نقط دول بنفسك، من غير ما تنقل من الحل اللي فوق):**
+> **TODO (fill in these four points yourself, without copying from the solution above):**
 >
-> 1. **الإعداد اللي كتبته بإيدي:** [TODO: الأوامر اللي كتبتها انت، ولو مختلفة عن الحل]
-> 2. **الغلط اللي حصل:** [TODO: إيه اللي طلع غلط، ورسالة الخطأ لو ظهرت]
-> 3. **إزاي صلّحته:** [TODO: إيه الأمر أو التغيير اللي حلّها]
-> 4. **نتيجة التحقق اللي شفتها:** [TODO: انسخ سطر النتيجة اللي ظهرلك، أو حط صورة في screenshots/]
+> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
+> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
+> 3. **How I fixed it:** [TODO: the command or change that solved it]
+> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
 
 
-## ما المشكلة التي واجهتها
+## Problem I hit
 
-> **TODO (اكتب هنا بالعربي، 3 إلى 5 سطور):** إيه اللي حصل، وإيه السبب الحقيقي، وإيه اللي اتعلمته عشان متتكررش.
+> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
 
-## ملاحظة من اللاب (أخطاء شائعة)
-- شبكة السيرفرات 192.168.50.0/24 محتاجة واجهة أو VLAN تانية على الراوتر أو منفذ إضافي، مجرد ضبط السيرفر مش كفاية.
-- اللوب باك بتتكتب /32، يعني 255.255.255.255.
+## Lab note (common mistakes)
+- The server network 192.168.50.0/24 needs another interface or VLAN on the router, or an extra port; setting up the server alone is not enough.
+- A loopback is written /32, meaning 255.255.255.255.

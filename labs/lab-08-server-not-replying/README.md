@@ -1,46 +1,46 @@
-# لاب 8 - السيرفر الداخلي مش بيرد على الموظفين
+# Lab 8 - The internal server is not answering staff
 
-- **التاريخ:** 2026-12-12
-- **التراك:** CCNA - تشخيص الاتصال
-- **المستوى:** مبتدئ
-- **الوقت المتوقع:** 20-25 دقيقة
-- **المصدر:** بنك 100 لاب CCNA، القسم أ، لاب 8
+- **Date:** 2026-12-12
+- **Track:** CCNA - connectivity troubleshooting
+- **Level:** Beginner
+- **Estimated time:** 20-25 minutes
+- **Source:** CCNA 100-lab bank, Section A, Lab 8
 
-> **إزاي تقرا الملف ده:** الأقسام اللي فيها الخطوات والتحقق مكتوبة من بنك اللابات نفسه، يعني ده الحل المرجعي ومش سجل للي انت عملته. القسم اللي اسمه «اللي أنا عملته فعلاً» فاضي ومستني كلامك انت، وكل مكان فيه TODO لازم يتملا قبل ما الملف يبقى تقريرك.
+> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
 
-## السيناريو في سطر
-شركة تأمين: الموظفين على شبكة 192.168.10.0/24 مش قادرين يوصلوا لسيرفر التطبيقات 192.168.50.10، مع إن السيرفر شغال والكابل متوصل، والمطلوب تحدد فين نقطة القطع بالأوامر وتصلحها وتفسر نتيجة TTL.
+## The scenario in one line
+An insurance company: staff on 192.168.10.0/24 cannot reach the application server 192.168.50.10, even though the server is running and the cable is connected. The job is to pin down the break point with commands, fix it, and explain the TTL result.
 
-## الطوبولوجيا
+## Topology
 ```
 PC1  →  SW1  →  R1 Gi0/0 | R1 Gi0/1 → SRV1
 ```
 
-## جدول العناوين
-| الجهاز | الواجهة | العنوان / الملاحظة |
+## Addressing table
+| Device | Interface | Address / note |
 |---|---|---|
-| PC1 | Fa0 | 192.168.10.10 /24، البوابة 192.168.10.1 |
+| PC1 | Fa0 | 192.168.10.10 /24, gateway 192.168.10.1 |
 | R1 | Gi0/0 | 192.168.10.1 /24 |
 | R1 | Gi0/1 | 192.168.50.1 /24 |
-| SRV1 | Fa0 | 192.168.50.10 /24، البوابة غير مضبوطة |
+| SRV1 | Fa0 | 192.168.50.10 /24, no gateway set |
 
-## مراجعة سريعة قبل ما تبدأ
-1. من لاب 7: اعمل Loopback0 بعنوان 10.255.255.1/32.
-2. من لاب 4: إيه الأمر اللي بيوريك عدادات أخطاء المنافذ مرة واحدة؟ (الإجابة: `show interfaces counters errors`)
+## Quick review before you start
+1. From Lab 7: create Loopback0 at 10.255.255.1/32.
+2. From Lab 4: which command shows the interface error counters in one shot? (Answer: `show interfaces counters errors`)
 
-## خطوات الحل من بنك اللابات
+## Solution steps from the lab bank
 
-> ده الحل المكتوب في بنك اللابات نفسه (القسم الثاني). مش سجل للي انت عملته، سجلك انت في القسم اللي بعده.
+> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
 
-1. من PC1 عملت ping على 192.168.10.1 وبعدها على 192.168.50.10، وسجلت الفرق.
-2. عملت `tracert 192.168.50.10` من PC1، وفسرت النتيجة.
-3. من الراوتر عملت ping على 192.168.50.10، وحددت هل المشكلة في الراوتر ولا في السيرفر.
-4. فحصت `arp -a` على PC1 و `show ip arp` على الراوتر، وقارنت.
-5. صلحت سبب المشكلة، وكررت الـ ping، وسجلت TTL اللي رجع وفسرته.
+1. From PC1 pinged 192.168.10.1 and then 192.168.50.10, and recorded the difference.
+2. Ran `tracert 192.168.50.10` from PC1, and interpreted the result.
+3. From the router pinged 192.168.50.10, and worked out whether the problem was the router or the server.
+4. Checked `arp -a` on PC1 and `show ip arp` on the router, and compared them.
+5. Fixed the cause of the problem, repeated the ping, and recorded the TTL that came back and explained it.
 
-## الأوامر
+## Commands
 ```cisco
-! على الراوتر
+! on the router
 enable
 show ip interface brief
 show ip route
@@ -49,7 +49,7 @@ ping 192.168.50.10
 ```
 
 ```text
-! من PC1
+! from PC1
 ping 192.168.10.1
 ping 192.168.50.10
 tracert 192.168.50.10
@@ -57,37 +57,37 @@ arp -a
 ```
 
 ```text
-! إعداد السيرفر SRV1
+! SRV1 server settings
 IP Address      : 192.168.50.10
 Subnet Mask     : 255.255.255.0
 Default Gateway : 192.168.50.1
 ```
 
-## التحقق المطلوب في اللاب
+## Verification required in the lab
 
-> دي نقط التحقق اللي اللاب بيطلبها. سجّل نتيجتك انت جنب كل واحدة.
+> These are the verification points the lab asks for. Record your own result next to each one.
 
-- `ping 192.168.50.10` من PC1 بينجح بعد الإصلاح.
-- `tracert` من PC1 بيوري hop واحد (الراوتر) وبعدها الهدف.
-- `show ip arp` على الراوتر فيه MAC لجهاز السيرفر.
-- TTL الراجع 126 أو 127، يعني عدّى راوتر واحد (TTL الأصلي 128 على ويندوز).
+- `ping 192.168.50.10` from PC1 succeeds after the fix.
+- `tracert` from PC1 shows one hop (the router) and then the destination.
+- `show ip arp` on the router has the server's MAC.
+- The TTL that comes back is 126 or 127, meaning it crossed one router (the original TTL is 128 on Windows).
 
-> **TODO:** حط سكرين شوت للـ ping و tracert قبل الإصلاح وبعده.
+> **TODO:** Add screenshots of the ping and tracert before the fix and after it.
 
-## اللي أنا عملته فعلاً
+## What I actually did
 
-> **TODO (املا الأربع نقط دول بنفسك، من غير ما تنقل من الحل اللي فوق):**
+> **TODO (fill in these four points yourself, without copying from the solution above):**
 >
-> 1. **الإعداد اللي كتبته بإيدي:** [TODO: الأوامر اللي كتبتها انت، ولو مختلفة عن الحل]
-> 2. **الغلط اللي حصل:** [TODO: إيه اللي طلع غلط، ورسالة الخطأ لو ظهرت]
-> 3. **إزاي صلّحته:** [TODO: إيه الأمر أو التغيير اللي حلّها]
-> 4. **نتيجة التحقق اللي شفتها:** [TODO: انسخ سطر النتيجة اللي ظهرلك، أو حط صورة في screenshots/]
+> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
+> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
+> 3. **How I fixed it:** [TODO: the command or change that solved it]
+> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
 
 
-## ما المشكلة التي واجهتها
+## Problem I hit
 
-> **TODO (اكتب هنا بالعربي، 3 إلى 5 سطور):** إيه اللي حصل، وإيه السبب الحقيقي، وإيه اللي اتعلمته عشان متتكررش.
+> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
 
-## ملاحظة من اللاب (أخطاء شائعة)
-- الراوتر كان بيوصل للسيرفر (ping من الراوتر ناجح) لكن السيرفر مش عارف يرجّع الرد لشبكة تانية لعدم وجود default gateway.
-- TTL ناقص واحد = راوتر واحد في الطريق.
+## Lab note (common mistakes)
+- The router could reach the server (a ping from the router succeeded) but the server could not send the reply back to another network, because it had no default gateway.
+- TTL one less = one router in the path.

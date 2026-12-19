@@ -1,48 +1,48 @@
-# لاب 4 - بطء شديد في سويتش الطابق التاني
+# Lab 4 - Severe slowness on the second-floor switch
 
-- **التاريخ:** 2026-12-10
-- **التراك:** CCNA - طبقة 1 وطبقة 2
-- **المستوى:** مبتدئ
-- **الوقت المتوقع:** 25-30 دقيقة
-- **المصدر:** بنك 100 لاب CCNA، القسم أ، لاب 4
+- **Date:** 2026-12-10
+- **Track:** CCNA - Layer 1 and Layer 2
+- **Level:** Beginner
+- **Estimated time:** 25-30 minutes
+- **Source:** CCNA 100-lab bank, Section A, Lab 4
 
-> **إزاي تقرا الملف ده:** الأقسام اللي فيها الخطوات والتحقق مكتوبة من بنك اللابات نفسه، يعني ده الحل المرجعي ومش سجل للي انت عملته. القسم اللي اسمه «اللي أنا عملته فعلاً» فاضي ومستني كلامك انت، وكل مكان فيه TODO لازم يتملا قبل ما الملف يبقى تقريرك.
+> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
 
-## السيناريو في سطر
-شركة «سمارت سوفت» عندها سويتش في الطابق التاني، والموظفين بيشتكوا إن النت بطيء جدًا على أجهزة محددة والباقي تمام، والمشكلة مش في السيرفر ولا في الإنترنت، والمطلوب تلاقي السبب على مستوى الواجهة وتصلحه وتثبت إن الأخطاء وقفت.
+## The scenario in one line
+Smart Soft has a switch on the second floor, and staff complain the network is very slow on specific machines while the rest are fine. The problem is not the server and not the internet. The job is to find the cause at the interface level, fix it, and prove the errors stopped.
 
-## الطوبولوجيا
+## Topology
 ```
 PC-FIN    → SW2 Fa0/5
 PC-SALES  → SW2 Fa0/6
 SW2 Fa0/1 → SW1
 ```
 
-## جدول العناوين والحالات
-| الجهاز | الواجهة | الملاحظة |
+## Addressing and status table
+| Device | Interface | Note |
 |---|---|---|
-| SW2 | Fa0/1 | Uplink لـ SW1 |
-| SW2 | Fa0/5 | PC-FIN، السرعة والدوبلكس auto |
-| SW2 | Fa0/6 | PC-SALES، متضبط يدوي 100/half |
+| SW2 | Fa0/1 | Uplink to SW1 |
+| SW2 | Fa0/5 | PC-FIN, speed and duplex auto |
+| SW2 | Fa0/6 | PC-SALES, hard-set to 100/half |
 | PC-SALES | Fa0 | 192.168.20.11 /24 |
 
-## مراجعة سريعة قبل ما تبدأ
-1. من لاب 1: اقفل Telnet على VTY وخلي الدخول SSH مع `login local`.
-2. من لاب 3: اعمل نسخة من الـ running-config على TFTP 10.10.1.50 باسم `rev-run.txt`.
+## Quick review before you start
+1. From Lab 1: turn Telnet off on VTY and allow SSH only with `login local`.
+2. From Lab 3: copy the running-config to TFTP 10.10.1.50 as `rev-run.txt`.
 
-## خطوات الحل من بنك اللابات
+## Solution steps from the lab bank
 
-> ده الحل المكتوب في بنك اللابات نفسه (القسم الثاني). مش سجل للي انت عملته، سجلك انت في القسم اللي بعده.
+> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
 
-1. شفت حالة كل المنافذ وسرعتها ودوبلكسها، وحددت المنفذ اللي عليه شك.
-2. شفت عدادات الأخطاء على المنفذ المشكوك فيه وعلى الـ uplink (late collisions / CRC / collisions).
-3. صلّحت عدم تطابق السرعة والدوبلكس على المنفذ.
-4. عملت `clear counters`، وبعد دقيقة شفت العدادات تاني واتأكدت إنها مش بتزيد.
-5. اتأكدت إن مفيش منفذ في حالة err-disabled على السويتش.
+1. Looked at every port's status, speed and duplex, and identified the port under suspicion.
+2. Looked at the error counters on the suspect port and on the uplink (late collisions / CRC / collisions).
+3. Fixed the speed and duplex mismatch on the port.
+4. Ran `clear counters`, waited a minute, looked at the counters again and confirmed they were not climbing.
+5. Confirmed no port was in err-disabled state on the switch.
 
-## الأوامر
+## Commands
 ```cisco
-! على SW2
+! on SW2
 enable
 show interfaces status
 show interfaces fa0/6
@@ -59,7 +59,7 @@ show interfaces status err-disabled
 ```
 
 ```cisco
-! المراجعة السريعة على الراوتر
+! quick review on the router
 line vty 0 4
  login local
  transport input ssh
@@ -68,30 +68,30 @@ copy running-config tftp:
  rev-run.txt
 ```
 
-## التحقق المطلوب في اللاب
+## Verification required in the lab
 
-> دي نقط التحقق اللي اللاب بيطلبها. سجّل نتيجتك انت جنب كل واحدة.
+> These are the verification points the lab asks for. Record your own result next to each one.
 
-- `show interfaces status` → Fa0/6 سرعة 100 ودوبلكس full بعد الإصلاح.
-- `show interfaces fa0/6` → مفيش late collisions بتزيد بعد `clear counters`.
-- `show interfaces status err-disabled` → بيرجع فاضي.
+- `show interfaces status` → Fa0/6 at speed 100 and duplex full after the fix.
+- `show interfaces fa0/6` → no late collisions climbing after `clear counters`.
+- `show interfaces status err-disabled` → comes back empty.
 
-> **TODO:** حط سكرين شوت للعدادات قبل الإصلاح وبعده، وسطر واحد يشرح الفرق.
+> **TODO:** Add screenshots of the counters before and after the fix, and one line explaining the difference.
 
-## اللي أنا عملته فعلاً
+## What I actually did
 
-> **TODO (املا الأربع نقط دول بنفسك، من غير ما تنقل من الحل اللي فوق):**
+> **TODO (fill in these four points yourself, without copying from the solution above):**
 >
-> 1. **الإعداد اللي كتبته بإيدي:** [TODO: الأوامر اللي كتبتها انت، ولو مختلفة عن الحل]
-> 2. **الغلط اللي حصل:** [TODO: إيه اللي طلع غلط، ورسالة الخطأ لو ظهرت]
-> 3. **إزاي صلّحته:** [TODO: إيه الأمر أو التغيير اللي حلّها]
-> 4. **نتيجة التحقق اللي شفتها:** [TODO: انسخ سطر النتيجة اللي ظهرلك، أو حط صورة في screenshots/]
+> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
+> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
+> 3. **How I fixed it:** [TODO: the command or change that solved it]
+> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
 
 
-## ما المشكلة التي واجهتها
+## Problem I hit
 
-> **TODO (اكتب هنا بالعربي، 3 إلى 5 سطور):** إيه اللي حصل، وإيه السبب الحقيقي، وإيه اللي اتعلمته عشان متتكررش.
+> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
 
-## ملاحظة من اللاب (أخطاء شائعة)
-- الـ duplex mismatch بيبان كـ late collisions و FCS errors وبيبّطئ الاتجاهين.
-- الحل الصح إنك تخلي الطرفين auto/auto، أو تضبط الاتنين يدوي بنفس القيمة، مش طرف auto وطرف ثابت.
+## Lab note (common mistakes)
+- A duplex mismatch shows up as late collisions and FCS errors, and it slows both directions.
+- The right fix is auto/auto on both ends, or setting both ends manually to the same value, not one auto and one fixed.

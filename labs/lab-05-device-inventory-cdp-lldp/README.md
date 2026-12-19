@@ -1,45 +1,45 @@
-# لاب 5 - جرد أجهزة الشبكة قبل تسليم التوثيق
+# Lab 5 - Taking a device inventory before handing over the documentation
 
-- **التاريخ:** 2026-12-10
-- **التراك:** CCNA - الاكتشاف والتوثيق
-- **المستوى:** مبتدئ
-- **الوقت المتوقع:** 20 دقيقة
-- **المصدر:** بنك 100 لاب CCNA، القسم أ، لاب 5
+- **Date:** 2026-12-10
+- **Track:** CCNA - discovery and documentation
+- **Level:** Beginner
+- **Estimated time:** 20 minutes
+- **Source:** CCNA 100-lab bank, Section A, Lab 5
 
-> **إزاي تقرا الملف ده:** الأقسام اللي فيها الخطوات والتحقق مكتوبة من بنك اللابات نفسه، يعني ده الحل المرجعي ومش سجل للي انت عملته. القسم اللي اسمه «اللي أنا عملته فعلاً» فاضي ومستني كلامك انت، وكل مكان فيه TODO لازم يتملا قبل ما الملف يبقى تقريرك.
+> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
 
-## السيناريو في سطر
-شركة استشارات هندسية بتستلم شبكة قديمة من مقاول سابق ومفيش أي توثيق، والمطلوب تعمل جرد للأجهزة المتصلة بالراوتر والسويتشات، وتقفل الاكتشاف على منافذ المستخدمين لأسباب أمنية، وتشغّل LLDP بدل CDP على الواجهة اللي ناحية السويتشات.
+## The scenario in one line
+An engineering consultancy is taking over an old network from a previous contractor, with no documentation at all. The job is to inventory the devices connected to the router and the switches, turn discovery off on user ports for security, and run LLDP instead of CDP on the interface facing the switches.
 
-## الطوبولوجيا
+## Topology
 ```
 R1  →  SW1  →  SW2  →  PC1
 ```
 
-## جدول المنافذ
-| الجهاز | الواجهة | الملاحظة |
+## Port table
+| Device | Interface | Note |
 |---|---|---|
-| R1 | Gi0/0 | متصل بـ SW1 Fa0/1 |
-| SW1 | Fa0/1 و Fa0/2 | واحد لـ R1 وواحد لـ SW2 |
-| SW1 | Fa0/10 | منفذ مستخدم PC1 |
-| SW2 | Fa0/1 | متصل بـ SW1 Fa0/2 |
+| R1 | Gi0/0 | connected to SW1 Fa0/1 |
+| SW1 | Fa0/1 and Fa0/2 | one to R1, one to SW2 |
+| SW1 | Fa0/10 | PC1 user port |
+| SW2 | Fa0/1 | connected to SW1 Fa0/2 |
 
-## مراجعة سريعة قبل ما تبدأ
-1. من لاب 4: اضبط Fa0/6 على سرعة 100 ودوبلكس full، وبعدها امسح العدادات.
-2. من لاب 2: اقفل المنافذ من Fa0/15 لـ Fa0/20 بوصف `NOT-IN-USE`.
+## Quick review before you start
+1. From Lab 4: set Fa0/6 to speed 100 and duplex full, then clear the counters.
+2. From Lab 2: shut ports Fa0/15 to Fa0/20 with the description `NOT-IN-USE`.
 
-## خطوات الحل من بنك اللابات
+## Solution steps from the lab bank
 
-> ده الحل المكتوب في بنك اللابات نفسه (القسم الثاني). مش سجل للي انت عملته، سجلك انت في القسم اللي بعده.
+> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
 
-1. عرضت جيران CDP بالتفصيل من الراوتر ومن SW1، وكتبت جدول: الجهاز، المنفذ المحلي، المنفذ البعيد، موديل الجهاز.
-2. شغّلت LLDP على كل الأجهزة، وخليت SW1 يبعت ويستقبل LLDP على منفذ الـ uplink.
-3. قفلت CDP على منفذ المستخدم Fa0/10 على SW1 بس، من غير ما أقفله على باقي الشبكة.
-4. اتأكدت إن الجيران لسه ظاهرين من الراوتر، وإن منفذ المستخدم مش ظاهر.
+1. Displayed CDP neighbors in detail from the router and from SW1, and wrote a table: device, local port, remote port, device model.
+2. Enabled LLDP on all devices, and had SW1 transmit and receive LLDP on the uplink port.
+3. Turned CDP off on the user port Fa0/10 on SW1 only, without turning it off on the rest of the network.
+4. Confirmed the neighbors still showed from the router, and that the user port did not show.
 
-## الأوامر
+## Commands
 ```cisco
-! على الراوتر
+! on the router
 enable
 show cdp neighbors detail
 configure terminal
@@ -52,7 +52,7 @@ end
 ```
 
 ```cisco
-! على SW1
+! on SW1
 enable
 show cdp neighbors detail
 configure terminal
@@ -69,30 +69,30 @@ show cdp interface fa0/10
 show lldp neighbors
 ```
 
-## التحقق المطلوب في اللاب
+## Verification required in the lab
 
-> دي نقط التحقق اللي اللاب بيطلبها. سجّل نتيجتك انت جنب كل واحدة.
+> These are the verification points the lab asks for. Record your own result next to each one.
 
-- `show cdp neighbors detail` من R1 → بيوري SW1 وموديله.
-- `show lldp neighbors` على SW1 → بيوري R1 و SW2.
-- `show cdp interface fa0/10` → بيوري `CDP disabled`.
+- `show cdp neighbors detail` from R1 → shows SW1 and its model.
+- `show lldp neighbors` on SW1 → shows R1 and SW2.
+- `show cdp interface fa0/10` → shows `CDP disabled`.
 
-> **TODO:** حط سكرين شوت لأمر الجيران، وجدول الجيران اللي كتبته بإيدك.
+> **TODO:** Add a screenshot of the neighbors command, and the neighbor table you wrote by hand.
 
-## اللي أنا عملته فعلاً
+## What I actually did
 
-> **TODO (املا الأربع نقط دول بنفسك، من غير ما تنقل من الحل اللي فوق):**
+> **TODO (fill in these four points yourself, without copying from the solution above):**
 >
-> 1. **الإعداد اللي كتبته بإيدي:** [TODO: الأوامر اللي كتبتها انت، ولو مختلفة عن الحل]
-> 2. **الغلط اللي حصل:** [TODO: إيه اللي طلع غلط، ورسالة الخطأ لو ظهرت]
-> 3. **إزاي صلّحته:** [TODO: إيه الأمر أو التغيير اللي حلّها]
-> 4. **نتيجة التحقق اللي شفتها:** [TODO: انسخ سطر النتيجة اللي ظهرلك، أو حط صورة في screenshots/]
+> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
+> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
+> 3. **How I fixed it:** [TODO: the command or change that solved it]
+> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
 
 
-## ما المشكلة التي واجهتها
+## Problem I hit
 
-> **TODO (اكتب هنا بالعربي، 3 إلى 5 سطور):** إيه اللي حصل، وإيه السبب الحقيقي، وإيه اللي اتعلمته عشان متتكررش.
+> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
 
-## ملاحظة من اللاب (أخطاء شائعة)
-- `no cdp run` بيقفل CDP على الجهاز كله، الصح للمنفذ الواحد هو `no cdp enable` تحت الواجهة.
-- LLDP محتاج `lldp run` على كل جهاز، وإلا مش هيبعت حاجة.
+## Lab note (common mistakes)
+- `no cdp run` turns CDP off on the whole device; for a single port the right command is `no cdp enable` under the interface.
+- LLDP needs `lldp run` on every device, otherwise it sends nothing.

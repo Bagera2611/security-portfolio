@@ -1,39 +1,39 @@
-# لاب 1 - تجهيز راوتر مكتب جديد وتسليمه مؤمَّن
+# Lab 1 - Setting up a new office router and handing it over secured
 
-- **التاريخ:** [TODO: اكتب التاريخ الحقيقي اللي عملت فيه اللاب]
-- **التراك:** CCNA - أساسيات IOS
-- **المستوى:** مبتدئ
-- **الوقت المتوقع:** 25-30 دقيقة
-- **المصدر:** بنك 100 لاب CCNA، القسم أ (أساسيات وتأسيس الأجهزة)، لاب 1
+- **Date:** [TODO: real date]
+- **Track:** CCNA - IOS fundamentals
+- **Level:** Beginner
+- **Estimated time:** 25-30 minutes
+- **Source:** CCNA 100-lab bank, Section A (basics and device setup), Lab 1
 
-> **إزاي تقرا الملف ده:** الأقسام اللي فيها الخطوات والتحقق مكتوبة من بنك اللابات نفسه، يعني ده الحل المرجعي ومش سجل للي انت عملته. القسم اللي اسمه «اللي أنا عملته فعلاً» فاضي ومستني كلامك انت، وكل مكان فيه TODO لازم يتملا قبل ما الملف يبقى تقريرك.
+> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
 
-## السيناريو في سطر
-شركة «الدلتا للمقاولات» فتحت مكتب في الجيزة، والراوتر وصل من المخزن على الفابريك (مفيش أي إعداد عليه)، والمطلوب تجهزه وتسلمه جاهز وآمن.
+## The scenario in one line
+Delta Contracting opened an office in Giza. The router came out of the store on factory defaults (no configuration on it at all), and the job is to set it up and hand it over ready and secure.
 
-## الطوبولوجيا
+## Topology
 ```
 PC1  →  SW1  →  R1 (Gi0/0)
 ```
 
-## جدول العناوين
-| الجهاز | الواجهة | العنوان |
+## Addressing table
+| Device | Interface | Address |
 |---|---|---|
 | R1 | Gi0/0 | 192.168.10.1 /24 |
-| PC1 | Fa0 | 192.168.10.10 /24، البوابة 192.168.10.1 |
-| SW1 | Fa0/1 و Fa0/2 | منافذ افتراضية، مفيش إعداد |
+| PC1 | Fa0 | 192.168.10.10 /24, gateway 192.168.10.1 |
+| SW1 | Fa0/1 and Fa0/2 | default ports, no configuration |
 
-## خطوات الحل من بنك اللابات
+## Solution steps from the lab bank
 
-> ده الحل المكتوب في بنك اللابات نفسه (القسم الثاني). مش سجل للي انت عملته، سجلك انت في القسم اللي بعده.
+> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
 
-1. سمّيت الراوتر `R1-GIZA`، وحطيت كلمة سر سرية للـ enable وكلمة سر للـ console.
-2. عملت يوزر `admin` بصلاحية 15، وحددت اسم دومين `delta.local`، ومفتاح RSA طوله 1024، وخليت SSH إصدار 2 بس.
-3. قفلت Telnet خالص على خطوط VTY الخمسة، وخليت الدخول بـ SSH فقط مع `login local` و `exec-timeout 5 0`.
-4. حطيت banner تحذيري إن الدخول للمصرح لهم فقط.
-5. دخلت SSH من PC1 بيوزر admin، وحفظت الإعداد في startup-config.
+1. Named the router `R1-GIZA`, set a secret enable password and a console password.
+2. Created user `admin` with privilege 15, set the domain name `delta.local`, a 1024-bit RSA key, and left SSH version 2 only.
+3. Turned Telnet off completely on all five VTY lines and allowed SSH only, with `login local` and `exec-timeout 5 0`.
+4. Set a warning banner saying only authorized users may log in.
+5. Logged in over SSH from PC1 as admin, and saved the configuration to startup-config.
 
-## الأوامر
+## Commands
 ```cisco
 enable
 configure terminal
@@ -63,38 +63,38 @@ end
 write memory
 ```
 
-## التحقق المطلوب في اللاب
+## Verification required in the lab
 
-> دي نقط التحقق اللي اللاب بيطلبها. سجّل نتيجتك انت جنب كل واحدة.
+> These are the verification points the lab asks for. Record your own result next to each one.
 
-- `show ip ssh` → لازم يقول `SSH Enabled - version 2.0`.
-- `show run | section line vty` → مفيش فيه `transport input telnet` ولا `all`.
-- من PC1: `ssh -l admin 192.168.10.1` → بيسأل على الباسورد وبيدخل على `R1-GIZA#`.
-- `show startup-config | include hostname` → الاسم ظاهر، يعني اتحفظ.
+- `show ip ssh` → must say `SSH Enabled - version 2.0`.
+- `show run | section line vty` → no `transport input telnet` and no `all` in it.
+- From PC1: `ssh -l admin 192.168.10.1` → asks for the password and logs in to `R1-GIZA#`.
+- `show startup-config | include hostname` → the name appears, meaning it was saved.
 
-> **TODO:** حط سكرين شوت لكل سطر تحقق في مجلد `screenshots/`، واكتب تحت كل صورة إيه اللي بتثبته.
+> **TODO:** Add a screenshot for each verification line in the `screenshots/` folder, and write under each image what it proves.
 
-## اللي أنا عملته فعلاً
+## What I actually did
 
-> **TODO (املا الأربع نقط دول بنفسك، من غير ما تنقل من الحل اللي فوق):**
+> **TODO (fill in these four points yourself, without copying from the solution above):**
 >
-> 1. **الإعداد اللي كتبته بإيدي:** [TODO: الأوامر اللي كتبتها انت، ولو مختلفة عن الحل]
-> 2. **الغلط اللي حصل:** [TODO: إيه اللي طلع غلط، ورسالة الخطأ لو ظهرت]
-> 3. **إزاي صلّحته:** [TODO: إيه الأمر أو التغيير اللي حلّها]
-> 4. **نتيجة التحقق اللي شفتها:** [TODO: انسخ سطر النتيجة اللي ظهرلك، أو حط صورة في screenshots/]
+> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
+> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
+> 3. **How I fixed it:** [TODO: the command or change that solved it]
+> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
 
 
-## ما المشكلة التي واجهتها
+## Problem I hit
 
-> **TODO (اكتب هنا بالعربي، 3 إلى 5 سطور):** إيه اللي حصل، وإيه السبب الحقيقي، وإيه اللي اتعلمته عشان متتكررش.
-> **TODO (اكتب هنا بنفسك، بالعربي، 3 إلى 5 سطور):**
-> 1. إيه أول حاجة عملتها وطلعت غلط؟
-> 2. إيه رسالة الخطأ اللي ظهرت؟
-> 3. إزاي عرفت السبب؟
-> 4. إيه الأمر اللي صلّحها؟
-> 5. إزاي اتأكدت إنها اتصلحت؟
+> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
+> **TODO (write here yourself, 3 to 5 lines):**
+> 1. What was the first thing you did that turned out wrong?
+> 2. What error message appeared?
+> 3. How did you find the cause?
+> 4. Which command fixed it?
+> 5. How did you confirm it was fixed?
 
-## ملاحظة من اللاب (أخطاء شائعة)
-- لو عملت `crypto key generate rsa` قبل `ip domain-name` الأمر بيرفض.
-- لو سيبت `transport input all` يبقى Telnet شغال كمان، مش SSH بس.
-- `login local` من غير يوزر = قفلت الباب على نفسك.
+## Lab note (common mistakes)
+- If you run `crypto key generate rsa` before `ip domain-name`, the command is rejected.
+- If you leave `transport input all`, Telnet is running too, not SSH only.
+- `login local` with no user = you locked the door on yourself.

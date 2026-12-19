@@ -1,42 +1,42 @@
-# لاب 3 - نسخة احتياطية واستعادة إعدادات فرع بنك
+# Lab 3 - Backing up and restoring a bank branch configuration
 
-- **التاريخ:** [TODO: اكتب التاريخ الحقيقي اللي عملت فيه اللاب]
-- **التراك:** CCNA - النسخ الاحتياطي
-- **المستوى:** مبتدئ
-- **الوقت المتوقع:** 20-25 دقيقة
-- **المصدر:** بنك 100 لاب CCNA، القسم أ، لاب 3
+- **Date:** [TODO: real date]
+- **Track:** CCNA - configuration backup
+- **Level:** Beginner
+- **Estimated time:** 20-25 minutes
+- **Source:** CCNA 100-lab bank, Section A, Lab 3
 
-> **إزاي تقرا الملف ده:** الأقسام اللي فيها الخطوات والتحقق مكتوبة من بنك اللابات نفسه، يعني ده الحل المرجعي ومش سجل للي انت عملته. القسم اللي اسمه «اللي أنا عملته فعلاً» فاضي ومستني كلامك انت، وكل مكان فيه TODO لازم يتملا قبل ما الملف يبقى تقريرك.
+> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
 
-## السيناريو في سطر
-فرع بنك في المهندسين، الراوتر شغال تمام بس محدش عنده نسخة من إعداده، ومدير الشبكة عايز نسخة على سيرفر TFTP قبل أي صيانة، ويتأكد إن الاستعادة بتشتغل، وإن الـ config register سليم.
+## The scenario in one line
+A bank branch in Mohandessin. The router runs fine but nobody has a copy of its configuration, and the network manager wants a copy on a TFTP server before any maintenance, proof that the restore actually works, and the config register verified.
 
-## الطوبولوجيا
+## Topology
 ```
 R1  →  SW1  →  TFTP-SRV
 ```
 
-## جدول العناوين
-| الجهاز | الواجهة | العنوان |
+## Addressing table
+| Device | Interface | Address |
 |---|---|---|
 | R1 | Gi0/0 | 10.10.1.1 /24 |
 | TFTP-SRV | Fa0 | 10.10.1.50 /24 |
 
-## مراجعة سريعة قبل ما تبدأ
-1. من لاب 1: اعمل دومين `rev.local` ومفتاح RSA 1024 وخلي SSH إصدار 2 بس.
-2. من لاب 2: على السويتش اعمل VLAN 99 اسمها `MGMT` و SVI بعنوان 192.168.99.2/24.
+## Quick review before you start
+1. From Lab 1: set the domain `rev.local`, a 1024 RSA key, and SSH version 2 only.
+2. From Lab 2: on the switch, create VLAN 99 named `MGMT` and an SVI at 192.168.99.2/24.
 
-## خطوات الحل من بنك اللابات
+## Solution steps from the lab bank
 
-> ده الحل المكتوب في بنك اللابات نفسه (القسم الثاني). مش سجل للي انت عملته، سجلك انت في القسم اللي بعده.
+> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
 
-1. عملت نسخة من الـ running-config على سيرفر TFTP باسم `R1-FRONT-run.txt`.
-2. عملت نسخة من الـ startup-config باسم `R1-FRONT-start.txt`.
-3. غيّرت اسم الراوتر لـ `TEMP-TEST` كتجربة، وبعدين استرجعت الـ startup-config من سيرفر TFTP.
-4. اتأكدت إن الـ config register قيمته 0x2102، وعرفت اسم ملف الـ IOS الموجود في الفلاش.
-5. حفظت الإعداد بعد الاستعادة، واتأكدت إن الاسم رجع زي ما كان.
+1. Copied the running-config to the TFTP server as `R1-FRONT-run.txt`.
+2. Copied the startup-config as `R1-FRONT-start.txt`.
+3. Changed the router name to `TEMP-TEST` as a test, then restored the startup-config from the TFTP server.
+4. Confirmed the config register was 0x2102, and found the name of the IOS file in flash.
+5. Saved the configuration after the restore, and confirmed the name came back the way it was.
 
-## الأوامر
+## Commands
 ```cisco
 enable
 configure terminal
@@ -64,31 +64,31 @@ show version | include register
 show flash:
 ```
 
-## التحقق المطلوب في اللاب
+## Verification required in the lab
 
-> دي نقط التحقق اللي اللاب بيطلبها. سجّل نتيجتك انت جنب كل واحدة.
+> These are the verification points the lab asks for. Record your own result next to each one.
 
-- `dir` أو `show flash:` → بيوري ملف الـ bin.
-- `show version | include register` → بيوري `0x2102`.
-- بعد الاستعادة: `show run | include hostname` → رجع الاسم الأصلي.
-- على سيرفر TFTP: فيه ملفين بالاسمين المطلوبين.
+- `dir` or `show flash:` → shows the bin file.
+- `show version | include register` → shows `0x2102`.
+- After the restore: `show run | include hostname` → the original name is back.
+- On the TFTP server: two files with the required names.
 
-> **TODO:** حط سكرين شوت للتحقق، وصورة لقائمة الملفات على سيرفر TFTP.
+> **TODO:** Add a screenshot of the verification, and one of the file list on the TFTP server.
 
-## اللي أنا عملته فعلاً
+## What I actually did
 
-> **TODO (املا الأربع نقط دول بنفسك، من غير ما تنقل من الحل اللي فوق):**
+> **TODO (fill in these four points yourself, without copying from the solution above):**
 >
-> 1. **الإعداد اللي كتبته بإيدي:** [TODO: الأوامر اللي كتبتها انت، ولو مختلفة عن الحل]
-> 2. **الغلط اللي حصل:** [TODO: إيه اللي طلع غلط، ورسالة الخطأ لو ظهرت]
-> 3. **إزاي صلّحته:** [TODO: إيه الأمر أو التغيير اللي حلّها]
-> 4. **نتيجة التحقق اللي شفتها:** [TODO: انسخ سطر النتيجة اللي ظهرلك، أو حط صورة في screenshots/]
+> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
+> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
+> 3. **How I fixed it:** [TODO: the command or change that solved it]
+> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
 
 
-## ما المشكلة التي واجهتها
+## Problem I hit
 
-> **TODO (اكتب هنا بالعربي، 3 إلى 5 سطور):** إيه اللي حصل، وإيه السبب الحقيقي، وإيه اللي اتعلمته عشان متتكررش.
+> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
 
-## ملاحظة من اللاب (أخطاء شائعة)
-- `copy tftp: startup-config` بيستبدل الإعداد المحفوظ بس، مش الشغال، فلازم `reload`.
-- لو الـ register بقى `0x2142` الراوتر هيقوم فاضي ومش هيقرا الـ startup-config.
+## Lab note (common mistakes)
+- `copy tftp: startup-config` replaces only the saved configuration, not the running one, so you need `reload`.
+- If the register becomes `0x2142` the router comes up empty and does not read the startup-config.

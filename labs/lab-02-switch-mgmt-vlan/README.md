@@ -1,46 +1,46 @@
-# لاب 2 - تأمين سويتش إدارة في مصنع أغذية
+# Lab 2 - Securing a management switch in a food factory
 
-- **التاريخ:** [TODO: اكتب التاريخ الحقيقي اللي عملت فيه اللاب]
-- **التراك:** CCNA - إدارة السويتش
-- **المستوى:** مبتدئ
-- **الوقت المتوقع:** 25-30 دقيقة
-- **المصدر:** بنك 100 لاب CCNA، القسم أ، لاب 2
+- **Date:** [TODO: real date]
+- **Track:** CCNA - switch management
+- **Level:** Beginner
+- **Estimated time:** 25-30 minutes
+- **Source:** CCNA 100-lab bank, Section A, Lab 2
 
-> **إزاي تقرا الملف ده:** الأقسام اللي فيها الخطوات والتحقق مكتوبة من بنك اللابات نفسه، يعني ده الحل المرجعي ومش سجل للي انت عملته. القسم اللي اسمه «اللي أنا عملته فعلاً» فاضي ومستني كلامك انت، وكل مكان فيه TODO لازم يتملا قبل ما الملف يبقى تقريرك.
+> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
 
-## السيناريو في سطر
-مصنع «النيل للأغذية» عنده سويتش واحد بيخدم مكتب الإدارة، مفيش عليه أي إعداد، وكل المنافذ مفتوحة، والمطلوب تخليه قابل للإدارة عن بعد على VLAN منفصلة، وتقفل المنافذ اللي مش مستخدمة، وتدخل عليه SSH من جهاز المدير.
+## The scenario in one line
+Nile Foods has one switch serving the admin office, with no configuration on it and every port open. The job is to make it manageable remotely on a separate VLAN, shut the ports nobody uses, and reach it over SSH from the manager's PC.
 
-## الطوبولوجيا
+## Topology
 ```
-R1 (بوابة الشبكة)  →  SW1  →  PC-ADMIN
+R1 (network gateway)  →  SW1  →  PC-ADMIN
 ```
 
-## جدول العناوين
-| الجهاز | الواجهة | العنوان |
+## Addressing table
+| Device | Interface | Address |
 |---|---|---|
 | R1 | Gi0/0 | 192.168.99.1 /24 |
-| SW1 | SVI على VLAN 99 | 192.168.99.2 /24 |
-| PC-ADMIN | Fa0/10 على SW1 | 192.168.99.10 /24، البوابة 192.168.99.1 |
-| SW1 | Fa0/1 | متصل بـ R1 Gi0/0 |
+| SW1 | SVI on VLAN 99 | 192.168.99.2 /24 |
+| PC-ADMIN | Fa0/10 on SW1 | 192.168.99.10 /24, gateway 192.168.99.1 |
+| SW1 | Fa0/1 | connected to R1 Gi0/0 |
 
-## مراجعة سريعة قبل ما تبدأ (من اللابات اللي قبلها)
-1. من لاب 1: سمّي الراوتر `R1-REV` وحط `enable secret Rev123!`.
-2. من لاب 1: اعمل يوزر `audit` بصلاحية 1 وكلمة سر `Audit123!`.
+## Quick review before you start (from the earlier labs)
+1. From Lab 1: name the router `R1-REV` and set `enable secret Rev123!`.
+2. From Lab 1: create user `audit` with privilege 1 and password `Audit123!`.
 
-## خطوات الحل من بنك اللابات
+## Solution steps from the lab bank
 
-> ده الحل المكتوب في بنك اللابات نفسه (القسم الثاني). مش سجل للي انت عملته، سجلك انت في القسم اللي بعده.
+> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
 
-1. عملت VLAN رقم 99 اسمها `MGMT`، وحطيت عليها SVI بعنوان 192.168.99.2/24.
-2. خليت البوابة الافتراضية للسويتش 192.168.99.1، وخليت منفذ PC-ADMIN على VLAN 99 في وضع access.
-3. عملت يوزر `netadmin` بصلاحية 15، ودومين `nile.local`، و SSH إصدار 2 بس على VTY.
-4. قفلت كل المنافذ من Fa0/2 لـ Fa0/9 ومن Fa0/11 لـ Fa0/24، وحطيت وصف للمنفذ المقفول.
-5. اختبرت الوصول من PC-ADMIN بـ SSH، وحفظت.
+1. Created VLAN 99 named `MGMT`, and put an SVI on it at 192.168.99.2/24.
+2. Set the switch's default gateway to 192.168.99.1, and put the PC-ADMIN port on VLAN 99 in access mode.
+3. Created user `netadmin` with privilege 15, domain `nile.local`, and SSH version 2 only on VTY.
+4. Shut every port from Fa0/2 to Fa0/9 and from Fa0/11 to Fa0/24, and put a description on each shut port.
+5. Tested access from PC-ADMIN over SSH, and saved.
 
-## الأوامر
+## Commands
 ```cisco
-! على SW1
+! on SW1
 enable
 configure terminal
 hostname SW1-MGMT
@@ -74,38 +74,38 @@ write memory
 ```
 
 ```cisco
-! المراجعة السريعة على الراوتر
+! quick review on the router
 hostname R1-REV
 enable secret Rev123!
 username audit privilege 1 secret Audit123!
 ```
 
-## التحقق المطلوب في اللاب
+## Verification required in the lab
 
-> دي نقط التحقق اللي اللاب بيطلبها. سجّل نتيجتك انت جنب كل واحدة.
+> These are the verification points the lab asks for. Record your own result next to each one.
 
-- `show vlan brief` → فيه VLAN 99 وعليه Fa0/10 فقط.
+- `show vlan brief` → VLAN 99 is there with only Fa0/10 on it.
 - `show ip interface brief` → `Vlan99 192.168.99.2 up up`.
-- `show interfaces status` → المنافذ المقفولة ظاهرة `disabled`.
-- من PC-ADMIN: `ssh -l netadmin 192.168.99.2` → بيدخل على السويتش.
+- `show interfaces status` → the shut ports show `disabled`.
+- From PC-ADMIN: `ssh -l netadmin 192.168.99.2` → logs in to the switch.
 
-> **TODO:** حط سكرين شوت لكل سطر تحقق في `screenshots/`.
+> **TODO:** Add a screenshot for each verification line in `screenshots/`.
 
-## اللي أنا عملته فعلاً
+## What I actually did
 
-> **TODO (املا الأربع نقط دول بنفسك، من غير ما تنقل من الحل اللي فوق):**
+> **TODO (fill in these four points yourself, without copying from the solution above):**
 >
-> 1. **الإعداد اللي كتبته بإيدي:** [TODO: الأوامر اللي كتبتها انت، ولو مختلفة عن الحل]
-> 2. **الغلط اللي حصل:** [TODO: إيه اللي طلع غلط، ورسالة الخطأ لو ظهرت]
-> 3. **إزاي صلّحته:** [TODO: إيه الأمر أو التغيير اللي حلّها]
-> 4. **نتيجة التحقق اللي شفتها:** [TODO: انسخ سطر النتيجة اللي ظهرلك، أو حط صورة في screenshots/]
+> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
+> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
+> 3. **How I fixed it:** [TODO: the command or change that solved it]
+> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
 
 
-## ما المشكلة التي واجهتها
+## Problem I hit
 
-> **TODO (اكتب هنا بالعربي، 3 إلى 5 سطور):** إيه اللي حصل، وإيه السبب الحقيقي، وإيه اللي اتعلمته عشان متتكررش.
+> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
 
-## ملاحظة من اللاب (أخطاء شائعة)
-- السويتش Layer 2 بيستخدم `ip default-gateway` مش `ip route`.
-- لو نسيت `switchport mode access` على Fa0/10، المنفذ ممكن يفضل على VLAN 1.
-- الـ SVI مش هيبقى up غير لو فيه منفذ فعلًا على VLAN 99.
+## Lab note (common mistakes)
+- A Layer 2 switch uses `ip default-gateway`, not `ip route`.
+- If you forget `switchport mode access` on Fa0/10, the port can stay on VLAN 1.
+- The SVI will not come up unless there is a port actually on VLAN 99.
