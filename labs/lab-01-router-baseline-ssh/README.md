@@ -1,6 +1,6 @@
 # Lab 1 - Provisioning a new office router and handing it over hardened (SSH)
 
-- **Date:** 2017-12-20
+- **Date:** 2026-12-20
 - **Track:** CCNA - IOS fundamentals and access hardening (Device Hardening & SSH)
 - **Level:** Beginner
 - **Time:** about two hours of actual work (4:02 - 5:58 PM), final verification at 6:56
