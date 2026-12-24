@@ -1,47 +1,45 @@
-# Lab 5 - Taking a device inventory before handing over the documentation
+# Lab 05 - A device inventory with no paperwork
 
-- **Date:** 2026-12-10
-- **Track:** CCNA - discovery and documentation
-- **Level:** Beginner
-- **Estimated time:** 20 minutes
-- **Source:** CCNA 100-lab bank, Section A, Lab 5
+**Date:** 2026-12-24  
+**Track:** CCNA, Cisco Packet Tracer  
+**Devices:** R1-FRONT (2911), SW1 (2960), SW2 (2960)  
+**Source:** the scenario comes from a CCNA practice bank (lab 5); the run recorded here is my own work on it.
 
-> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
+## Scenario
 
-## The scenario in one line
-An engineering consultancy is taking over an old network from a previous contractor, with no documentation at all. The job is to inventory the devices connected to the router and the switches, turn discovery off on user ports for security, and run LLDP instead of CDP on the interface facing the switches.
+Same office network: R1-FRONT, SW1, SW2, an ISP router, SRV1, a TFTP server, PC1, PC-FIN and PC-SALES. The network works, but there is not a single document describing it.
 
-## Topology
-```
-R1  →  SW1  →  SW2  →  PC1
-```
+Management wants a full inventory: which device connects to which, on which port, and what model each one is. Nobody is allowed to unplug anything to find out, so the switches and the router have to answer the question themselves.
 
-## Port table
-| Device | Interface | Note |
+| Link | Local port | Far end |
 |---|---|---|
-| R1 | Gi0/0 | connected to SW1 Fa0/1 |
-| SW1 | Fa0/1 and Fa0/2 | one to R1, one to SW2 |
-| SW1 | Fa0/10 | PC1 user port |
-| SW2 | Fa0/1 | connected to SW1 Fa0/2 |
+| R1-FRONT to SW1 | Gi0/0 | SW1 Fa0/24 |
+| R1-FRONT to ISP | Gi0/1 | ISP Gi0/0 |
+| SW1 to SW2 | Fa0/1 | SW2 Fa0/1 |
+| SW1 to TFTP-SRV | Fa0/2 | server Fa0 |
+| SW1 to PC1 | Fa0/3 | PC1 Fa0 |
+| SW2 to PC-FIN | Fa0/5 | PC-FIN Fa0 |
+| SW2 to PC-SALES | Fa0/6 | PC-SALES Fa0 |
+| R1-FRONT to SRV1 | Gi0/2 | SRV1 Fa0 |
 
-## Quick review before you start
-1. From Lab 4: set Fa0/6 to speed 100 and duplex full, then clear the counters.
-2. From Lab 2: shut ports Fa0/15 to Fa0/20 with the description `NOT-IN-USE`.
+## What I did
 
-## Solution steps from the lab bank
+1. Asked every Cisco device who it can see.
 
-> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
-
-1. Displayed CDP neighbors in detail from the router and from SW1, and wrote a table: device, local port, remote port, device model.
-2. Enabled LLDP on all devices, and had SW1 transmit and receive LLDP on the uplink port.
-3. Turned CDP off on the user port Fa0/10 on SW1 only, without turning it off on the rest of the network.
-4. Confirmed the neighbors still showed from the router, and that the user port did not show.
-
-## Commands
-```cisco
-! on the router
-enable
+```
+show cdp neighbors
 show cdp neighbors detail
+```
+
+Run on R1-FRONT, then on SW1, then on SW2. `detail` is the useful one, because it adds the model and the IOS version, which is what an inventory needs.
+
+2. Wrote the table by hand from the output: device, local port, far end port, model.
+
+3. Noticed what was missing. R1-FRONT has a live link on Gi0/2 to SRV1, but SRV1 never appears in any neighbour list. The reason is that CDP is a Cisco protocol: servers and PCs do not run it. So CDP on its own makes an occupied port look empty, and a port that carries a server has to be documented by hand.
+
+4. Tried LLDP for the non-Cisco side, since it is the vendor-neutral version of the same idea.
+
+```
 configure terminal
 lldp run
 interface gi0/0
@@ -49,50 +47,52 @@ interface gi0/0
  lldp receive
  exit
 end
-```
-
-```cisco
-! on SW1
-enable
-show cdp neighbors detail
-configure terminal
-lldp run
-interface fa0/1
- lldp transmit
- lldp receive
- exit
-interface fa0/10
- no cdp enable
- exit
-end
-show cdp interface fa0/10
 show lldp neighbors
 ```
 
-## Verification required in the lab
+R1-FRONT accepted the commands and showed `Total entries displayed: 0`. On SW1 and SW2, `lldp run` was accepted but `show lldp` answered `% LLDP is not enabled`. Two separate lessons in one step: LLDP needs both ends enabled, and on the 2960 model in this Packet Tracer build LLDP is not implemented at all, so the neighbour list stays empty no matter what the other end does.
 
-> These are the verification points the lab asks for. Record your own result next to each one.
+5. Turned CDP off on the ports that face users, and left it on the uplinks.
 
-- `show cdp neighbors detail` from R1 → shows SW1 and its model.
-- `show lldp neighbors` on SW1 → shows R1 and SW2.
-- `show cdp interface fa0/10` → shows `CDP disabled`.
+```
+configure terminal
+interface range fa0/2-3
+ no cdp enable
+ exit
+end
+```
 
-> **TODO:** Add a screenshot of the neighbors command, and the neighbor table you wrote by hand.
+The same on SW2 for Fa0/5-6. The uplinks stay enabled, because the inventory is built from them.
 
-## What I actually did
+## How I verified it
 
-> **TODO (fill in these four points yourself, without copying from the solution above):**
->
-> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
-> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
-> 3. **How I fixed it:** [TODO: the command or change that solved it]
-> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
+```
+show cdp neighbors
+```
 
+R1-FRONT lists SW1 on Gi0/0 and the ISP router on Gi0/1. SW1 lists R1-FRONT on Fa0/24 and SW2 on Fa0/1. SW2 lists SW1 on Fa0/1. Nothing else appears, which matches the table above minus the servers and PCs.
 
-## Problem I hit
+```
+show cdp interface fa0/3
+show cdp interface fa0/5
+```
 
-> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
+Both report CDP as disabled on the user ports, while `show cdp neighbors` still returns the uplink neighbours, so CDP was turned off per port, not on the whole device.
 
-## Lab note (common mistakes)
-- `no cdp run` turns CDP off on the whole device; for a single port the right command is `no cdp enable` under the interface.
-- LLDP needs `lldp run` on every device, otherwise it sends nothing.
+## Commands in this lab
+
+| Command | What it does |
+|---|---|
+| `show cdp neighbors` | lists Cisco neighbours: device name, local port, far end port, model |
+| `show cdp neighbors detail` | the same plus IP address, platform and IOS version |
+| `show cdp interface fa0/3` | shows whether CDP is running on one port and its timers |
+| `no cdp enable` | turns CDP off on a single interface, under that interface |
+| `no cdp run` | turns CDP off on the whole device, global command |
+| `lldp run` | enables LLDP globally |
+| `lldp transmit` / `lldp receive` | enables LLDP send and receive on one interface |
+| `show lldp` | shows whether LLDP is active on the device |
+| `show lldp neighbors` | lists LLDP neighbours, the vendor-neutral equivalent of CDP |
+
+## What this means in a real company
+
+The inventory is the first thing anyone asks for during an incident or a change, and it has to exist before the incident, not during it. CDP gives you the Cisco half of it for free, but the servers, the printers, the access points from another vendor and the PCs will never appear, so the document is always a mix of what the network reported and what a person wrote down. Turning CDP off on user ports is the other half of the same idea: a port where anyone can plug in a switch should not announce your model and IOS version to that switch.

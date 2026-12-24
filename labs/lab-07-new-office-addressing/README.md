@@ -1,56 +1,65 @@
-# Lab 7 - Setting up a new office network with three subnets
+# Lab 07 - A written addressing plan: ISP link, server network, management address
 
-- **Date:** 2026-12-11 to 2026-12-12
-- **Track:** CCNA - addressing plan
-- **Level:** Beginner
-- **Estimated time:** 25 minutes
-- **Source:** CCNA 100-lab bank, Section A, Lab 7
+**Date:** 2026-12-24  
+**Track:** CCNA, Cisco Packet Tracer  
+**Devices:** R1-FRONT (2911), ISP (2911), SRV1, PC-SALES  
+**Source:** the scenario comes from a CCNA practice bank (lab 7); the run recorded here is my own work on it.
 
-> **How to read this file:** The sections with the steps and the verification are written from the lab bank itself, so this is the reference solution, not a record of what you did. The section called "What I actually did" is empty and waiting for your own words, and every TODO must be filled in before this file becomes your report.
+## Scenario
 
-## The scenario in one line
-A new engineering office in Nasr City has one router and a /30 provider link. The job is to spread the addresses across the staff network, the server network and the printer network, and set up the interfaces and a management loopback.
+The project manager wants the addressing plan in writing before the network goes live: a staff network, a separate server network, a link to the service provider, and a management address for the router. Servers must not sit on the staff network, and the outside world plus the server network are what is still missing.
 
-## Topology
+## The plan
+
+| Device | Interface | Address | Note |
+|---|---|---|---|
+| ISP | Gi0/0 | 203.0.113.2/30 | toward R1-FRONT |
+| ISP | Loopback0 | 8.8.8.8/32 | stands in for a public address |
+| R1-FRONT | Gi0/1 | 203.0.113.1/30 | toward the ISP |
+| R1-FRONT | Gi0/2 | 10.10.50.1/24 | server network gateway |
+| R1-FRONT | Loopback0 | 10.255.255.1/32 | management address |
+| SRV1 | Fa0 | 10.10.50.10/24 | gateway 10.10.50.1 |
+| Staff PCs | Fa0 | 10.10.1.11 to .13 | gateway 10.10.1.1 |
+| TFTP-SRV | Fa0 | 10.10.1.50/24 | gateway 10.10.1.1 |
+
+Why these choices:
+
+- The ISP link is a /30 because only two addresses are needed, one at each end. Four addresses minus the network and the broadcast leaves exactly two.
+- The servers get their own /24 so that staff broadcasts stop at the router and so that access to the servers can be controlled later by a policy on one interface instead of on every PC.
+- The loopback is a virtual interface with no cable behind it. It never goes down when a link fails, which is why it is used as the management address.
+
+## What I did
+
+1. Configured the ISP side of the link, plus a loopback to stand in for a public address.
+
 ```
-ISP  →  R1 Gi0/1        Loopback0 (for management)
-R1 Gi0/0  →  LAN-SRV
-```
-
-## Addressing table
-| Device | Interface | Address / note |
-|---|---|---|
-| R1 | Gi0/0 | 192.168.10.1 /24 - staff |
-| R1 | Gi0/1 | 203.0.113.6 /30 - toward the ISP, provider gateway 203.0.113.5 |
-| R1 | Loopback0 | 10.255.255.1 /32 |
-| SRV1 | Fa0 | 192.168.50.10 /24, gateway 192.168.50.1 |
-
-## Quick review before you start
-1. From Lab 6: put the description `TO-LAN-USERS` on Gi0/1 and set its address to 192.168.1.1/24.
-2. From Lab 2: which command shows the shut ports in one line? (Answer: `show interfaces status`)
-
-## Solution steps from the lab bank
-
-> This is the solution written in the lab bank itself (Section Two). It is not a record of what you did; your own record goes in the section after it.
-
-1. Set the Gi0/0 address to 192.168.10.1/24 and ran no shutdown on it.
-2. Set Gi0/1 to 203.0.113.6/30 and ran no shutdown on it.
-3. Created Loopback0 at 10.255.255.1/32 to use for management.
-4. Set the server to network 192.168.50.0/24 with gateway 192.168.50.1, and noticed the router is not connected to that network in the topology.
-5. Confirmed from the routing table that the connected networks appear.
-
-## Commands
-```cisco
 enable
 configure terminal
+hostname ISP
 interface gi0/0
- description TO-LAN-USERS
- ip address 192.168.10.1 255.255.255.0
+ description TO-R1-FRONT-GI0/1
+ ip address 203.0.113.2 255.255.255.252
  no shutdown
  exit
+interface loopback 0
+ ip address 8.8.8.8 255.255.255.255
+ exit
+end
+write memory
+```
+
+2. Configured the router: the ISP-facing interface, the server network, and the management loopback.
+
+```
+configure terminal
 interface gi0/1
  description TO-ISP
- ip address 203.0.113.6 255.255.255.252
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+ exit
+interface gi0/2
+ description TO-SRV1
+ ip address 10.10.50.1 255.255.255.0
  no shutdown
  exit
 interface loopback 0
@@ -58,34 +67,61 @@ interface loopback 0
  ip address 10.255.255.1 255.255.255.255
  exit
 end
+write memory
+```
+
+3. Set SRV1 on the server network, from the Packet Tracer desktop: IP 10.10.50.10, mask 255.255.255.0, gateway 10.10.50.1.
+
+4. Added the two routes. A default route on the router sends everything it does not know out to the ISP, and a return route on the ISP sends the private networks back to the router.
+
+```
+! on R1-FRONT
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.2
+end
+write memory
+! on ISP
+configure terminal
+ip route 10.10.0.0 255.255.0.0 203.0.113.1
+end
+write memory
+```
+
+The return route matters as much as the default route. Without it the request leaves the office and the reply is dropped at the provider, which looks exactly like a broken server.
+
+## How I verified it
+
+On R1-FRONT:
+
+```
 show ip interface brief
 show ip route
 ```
 
-## Verification required in the lab
+Gi0/0, Gi0/1, Gi0/2 and Loopback0 are all up and up. The route table shows the gateway of last resort pointing at 203.0.113.2, the three connected networks (10.10.1.0/24 on Gi0/0, 203.0.113.0/30 on Gi0/1, 10.10.50.0/24 on Gi0/2), the two local host routes, and 10.255.255.1/32 on Loopback0. The loopback was configured last and only appeared in the table after that step, which was a reminder that a plan is not in place until the device shows it.
 
-> These are the verification points the lab asks for. Record your own result next to each one.
+From PC-SALES, across the router:
 
-- `show ip interface brief` → Gi0/0, Gi0/1 and Loopback0 are all up/up.
-- `show ip route` → a `C` entry for 192.168.10.0/24, 203.0.113.4/30 and 10.255.255.1/32.
-- `ping 10.255.255.1` from the router itself succeeds.
+```
+ping 10.10.50.10
+ping 8.8.8.8
+```
 
-> **TODO:** Add a screenshot of `show ip route`, and write the "what is missing" line of the report yourself.
+The server replied 4 out of 4 with TTL 127: the server starts its reply at 128 and one router took one off, so the packet crossed exactly one router. The ISP loopback replied 4 out of 4 with TTL 254: router-originated traffic starts at 255 and one router took one off. Two different numbers, both telling me how many hops the reply travelled, which is the cheapest proof that the routing is right and not just that a cable is plugged in.
 
-## What I actually did
+## Commands in this lab
 
-> **TODO (fill in these four points yourself, without copying from the solution above):**
->
-> 1. **The configuration I typed myself:** [TODO: the commands you typed, and how they differed from the solution]
-> 2. **The mistake that happened:** [TODO: what went wrong, and the error message if one appeared]
-> 3. **How I fixed it:** [TODO: the command or change that solved it]
-> 4. **The verification result I saw:** [TODO: paste the result line that appeared, or add an image in screenshots/]
+| Command | What it does |
+|---|---|
+| `ip address 203.0.113.1 255.255.255.252` | assigns a /30 address to an interface |
+| `interface loopback 0` | creates a virtual interface that has no cable and never goes down, with a /32 address on it |
+| `no shutdown` | brings an interface up |
+| `ip route 0.0.0.0 0.0.0.0 203.0.113.2` | default route: send everything unknown to the ISP |
+| `ip route 10.10.0.0 255.255.0.0 203.0.113.1` | static return route for the office networks on the ISP side |
+| `show ip interface brief` | interface, address, and up or down in one table |
+| `show ip route` | the routing table, with C for connected and S for static |
+| `ping` | reachability test, with TTL telling you how far the reply travelled |
 
+## What this means in a real company
 
-## Problem I hit
-
-> **TODO (write here in your own words, 3 to 5 lines):** what happened, what the real cause was, and what you learned so it doesn't happen again.
-
-## Lab note (common mistakes)
-- The server network 192.168.50.0/24 needs another interface or VLAN on the router, or an extra port; setting up the server alone is not enough.
-- A loopback is written /32, meaning 255.255.255.255.
+An addressing plan is the document everyone else builds on: the firewall rules, the backup jobs and the monitoring all refer to these numbers, so changing them later costs more than writing them down first. Separating the servers from the staff network is what makes it possible to control who reaches them at all, and the loopback is the address you give a monitoring system because it does not care whether Gi0/1 is up. The two routes are the other half of the plan: a network that can leave but cannot be answered is the most common "the internet is down" ticket there is.
